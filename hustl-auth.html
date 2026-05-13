@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hustl — Auth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1c1c28;
+  --border: rgba(255,255,255,0.07);
+  --accent: #c8f54a;
+  --accent-dim: rgba(200,245,74,0.1);
+  --text: #f0f0f0;
+  --muted: #777;
+  --red: #f87171;
+  --green: #4ade80;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.auth-wrap{width:100%;max-width:460px;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.logo{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);letter-spacing:-1px;text-align:center;margin-bottom:6px;}
+.logo span{color:var(--text);}
+.logo-sub{text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:32px;}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:36px;}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:28px;}
+.auth-tab{flex:1;padding:9px;border-radius:7px;border:none;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:var(--accent);color:#0a0a0f;}
+.auth-form{display:none;}
+.auth-form.active{display:block;}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:7px;}
+.form-row input,.form-row select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:12px 15px;font-family:'DM Sans',sans-serif;font-size:.9rem;transition:border-color .2s;appearance:none;}
+.form-row input:focus,.form-row select:focus{outline:none;border-color:rgba(200,245,74,0.4);}
+.form-row input::placeholder{color:var(--muted);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-full{grid-column:span 2;}
+.role-select{display:flex;gap:10px;margin-bottom:16px;}
+.role-btn{flex:1;padding:12px;border-radius:9px;border:2px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;}
+.role-btn.active{border-color:rgba(200,245,74,0.4);background:var(--accent-dim);color:var(--accent);}
+.role-icon{font-size:1.4rem;display:block;margin-bottom:4px;}
+.auth-submit{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:10px;padding:14px;font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-top:8px;transition:opacity .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.auth-submit:hover{opacity:.88;}
+.auth-submit:disabled{opacity:.5;cursor:not-allowed;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{width:16px;height:16px;border:2px solid rgba(0,0,0,0.25);border-top-color:#0a0a0f;border-radius:50%;animation:spin .7s linear infinite;}
+.alert{padding:11px 14px;border-radius:9px;font-size:.82rem;margin-bottom:16px;display:none;}
+.alert.error{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);color:var(--red);}
+.alert.success{background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);color:var(--green);}
+.alert.show{display:block;}
+.seller-extras{display:none;}
+.seller-extras.show{display:block;}
+.success-state{display:none;text-align:center;padding:20px 0;}
+.success-state.show{display:block;}
+.success-icon{font-size:3rem;margin-bottom:12px;}
+.success-state h3{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:8px;}
+.success-state p{font-size:.88rem;color:var(--muted);line-height:1.6;}
+.forgot-link{text-align:right;margin-top:-8px;margin-bottom:14px;}
+.forgot-link a{font-size:.78rem;color:var(--muted);text-decoration:none;transition:color .2s;}
+.forgot-link a:hover{color:var(--accent);}
+.terms{font-size:.75rem;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5;}
+.terms span{color:var(--accent);cursor:pointer;}
+.back-link{text-align:center;margin-top:20px;font-size:.8rem;color:var(--muted);}
+.back-link a{color:var(--accent);text-decoration:none;}
+.divider-text{text-align:center;font-size:.78rem;color:var(--muted);margin:14px 0;}
+.switch-link{color:var(--accent);cursor:pointer;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="logo">Hustl<span>.</span></div>
+  <div class="logo-sub">The SA Student Marketplace 🇿🇦</div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Log In</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <div class="alert" id="authAlert"></div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="loginForm">
+      <div class="form-row">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com"/>
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleLogin()"/>
+      </div>
+      <div class="forgot-link"><a href="#" onclick="showForgot(event)">Forgot password?</a></div>
+      <button class="auth-submit" id="loginBtn" onclick="handleLogin()">Log In</button>
+      <div class="divider-text">Don't have an account? <span class="switch-link" onclick="switchTab('signup')">Sign up free →</span></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="auth-form" id="signupForm">
+      <div style="margin-bottom:16px;">
+        <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:10px;">I want to...</div>
+        <div class="role-select">
+          <div class="role-btn" onclick="setRole(this,'buyer')"><span class="role-icon">🛒</span>Buy & Browse</div>
+          <div class="role-btn active" onclick="setRole(this,'seller')"><span class="role-icon">🚀</span>Sell & Earn</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label>First Name</label><input type="text" id="signupFirstName" placeholder="Lungelo"/></div>
+        <div class="form-row"><label>Last Name</label><input type="text" id="signupLastName" placeholder="Dlamini"/></div>
+        <div class="form-row form-full"><label>Email</label><input type="email" id="signupEmail" placeholder="s12345@student.wits.ac.za"/></div>
+        <div class="form-row form-full"><label>Password</label><input type="password" id="signupPassword" placeholder="At least 8 characters"/></div>
+        <div class="form-row">
+          <label>City</label>
+          <select id="signupCity" onchange="updateSignupUnis()">
+            <option value="">Select City</option>
+            <option value="johannesburg">Johannesburg</option>
+            <option value="cape_town">Cape Town</option>
+            <option value="durban">Durban</option>
+            <option value="pretoria">Pretoria</option>
+            <option value="port_elizabeth">Gqeberha / Port Elizabeth</option>
+            <option value="bloemfontein">Bloemfontein</option>
+            <option value="east_london">East London</option>
+            <option value="stellenbosch">Stellenbosch</option>
+            <option value="potchefstroom">Potchefstroom</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>University</label>
+          <select id="signupUni"><option value="">Select University</option></select>
+        </div>
+      </div>
+
+      <div class="seller-extras show" id="sellerExtras">
+        <div style="height:1px;background:var(--border);margin:4px 0 16px;"></div>
+        <div style="font-size:.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:12px;">Seller Details</div>
+        <div class="form-row">
+          <label>What will you sell?</label>
+          <input type="text" id="signupCategory" placeholder="e.g. Hair braiding, kotas, tutoring..."/>
+        </div>
+        <div class="form-row">
+          <label>Starter Plan</label>
+          <select id="signupPlan">
+            <option value="free">Free Starter — R0/month (3 listings, 5% commission)</option>
+            <option value="pro">Pro Seller — R79/month (unlimited, 3% commission)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="auth-submit" id="signupBtn" onclick="handleSignup()">Create Account</button>
+      <p class="terms">By signing up you agree to our <span>Terms of Service</span> and <span>Seller Guidelines</span>.</p>
+    </div>
+
+    <!-- VERIFY STATE -->
+    <div class="success-state" id="verifyState">
+      <div class="success-icon">📬</div>
+      <h3>Check your email</h3>
+      <p>We sent a verification link to<br/><strong id="verifyEmailDisplay"></strong><br/><br/>Click it to activate your Hustl account, then log in.</p>
+      <button class="auth-submit" style="margin-top:20px" onclick="switchTab('login')">Back to Login</button>
+    </div>
+  </div>
+
+  <div class="back-link"><a href="studentmarket-sa.html">← Back to Marketplace</a></div>
+</div>
+
+<script>
+// ── SUPABASE ──────────────────────────────────────────
+const SUPABASE_URL = 'https://uhpbavxsnmfrpqbfaysf.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVocGJhdnhzbm1mcnBxYmZheXNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NjA2MjQsImV4cCI6MjA5NDAzNjYyNH0.WgxLudIWoCYouxvclJ9sxfTjdZ9wk7I5l-HnGYqjA4A';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const UNIVERSITIES = {
+  johannesburg:['Wits University','University of Johannesburg (UJ)','University of South Africa (UNISA)','Monash SA'],
+  cape_town:['UCT','CPUT','Stellenbosch University (Cape Town Campus)'],
+  durban:['UKZN Durban','DUT (Durban University of Technology)','Mangosuthu University of Technology'],
+  pretoria:['University of Pretoria (UP)','UNISA (Main Campus)','Tshwane University of Technology (TUT)'],
+  port_elizabeth:['Nelson Mandela University (NMU)'],
+  bloemfontein:['University of the Free State (UFS)','CUT Bloemfontein'],
+  east_london:['University of Fort Hare','Walter Sisulu University'],
+  stellenbosch:['Stellenbosch University'],
+  potchefstroom:['North-West University (NWU)'],
+};
+
+let currentRole = 'seller';
+
+function updateSignupUnis() {
+  const city = document.getElementById('signupCity').value;
+  const sel = document.getElementById('signupUni');
+  sel.innerHTML = '<option value="">Select University</option>';
+  (UNIVERSITIES[city]||[]).forEach(u => sel.innerHTML += `<option value="${u}">${u}</option>`);
+}
+
+function setRole(el, role) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const extras = document.getElementById('sellerExtras');
+  role === 'seller' ? extras.classList.add('show') : extras.classList.remove('show');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => {
+    t.classList.toggle('active',(tab==='login'&&i===0)||(tab==='signup'&&i===1));
+  });
+  document.getElementById('loginForm').classList.toggle('active', tab==='login');
+  document.getElementById('signupForm').classList.toggle('active', tab==='signup');
+  document.getElementById('verifyState').classList.remove('show');
+  hideAlert();
+}
+
+function showAlert(msg, type='error') {
+  const el = document.getElementById('authAlert');
+  el.textContent = msg;
+  el.className = `alert ${type} show`;
+}
+function hideAlert() { document.getElementById('authAlert').className = 'alert'; }
+
+function setLoading(btnId, loading, text='') {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  if (loading) {
+    btn.innerHTML = `<div class="spinner"></div> ${text}`;
+  } else {
+    btn.innerHTML = btnId === 'loginBtn' ? 'Log In' : 'Create Account';
+  }
+}
+
+// ── LOGIN ─────────────────────────────────────────────
+async function handleLogin() {
+  hideAlert();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!email || !password) { showAlert('Please enter your email and password.'); return; }
+
+  setLoading('loginBtn', true, 'Logging in...');
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    setLoading('loginBtn', false);
+    showAlert(error.message.includes('Invalid') ? 'Wrong email or password. Please try again.' : error.message);
+    return;
+  }
+
+  // Fetch profile to decide redirect
+  const { data: profile } = await sb
+    .from('profiles')
+    .select('is_seller')
+    .eq('id', data.user.id)
+    .single();
+
+  window.location.href = profile?.is_seller ? 'hustl-dashboard.html' : 'studentmarket-sa.html';
+}
+
+// ── SIGNUP ────────────────────────────────────────────
+async function handleSignup() {
+  hideAlert();
+  const firstName = document.getElementById('signupFirstName').value.trim();
+  const lastName  = document.getElementById('signupLastName').value.trim();
+  const email     = document.getElementById('signupEmail').value.trim();
+  const password  = document.getElementById('signupPassword').value;
+  const city      = document.getElementById('signupCity').value;
+  const uni       = document.getElementById('signupUni').value;
+
+  if (!firstName||!lastName) { showAlert('Please enter your full name.'); return; }
+  if (!email) { showAlert('Please enter your email address.'); return; }
+  if (password.length < 8) { showAlert('Password must be at least 8 characters.'); return; }
+  if (!city||!uni) { showAlert('Please select your city and university.'); return; }
+
+  setLoading('signupBtn', true, 'Creating account...');
+
+  // 1. Create auth user
+  const { data, error } = await sb.auth.signUp({
+    email, password,
+    options: { data: { full_name: `${firstName} ${lastName}` } }
+  });
+
+  if (error) { setLoading('signupBtn', false); showAlert(error.message); return; }
+
+  const userId = data.user?.id;
+  if (!userId) { setLoading('signupBtn', false); showAlert('Signup failed. Please try again.'); return; }
+
+  const isSeller = currentRole === 'seller';
+  const plan = isSeller ? document.getElementById('signupPlan').value : 'free';
+
+  // 2. Update profile
+  await sb.from('profiles').update({
+    full_name: `${firstName} ${lastName}`,
+    email, university: uni, city,
+    is_seller: isSeller, seller_plan: plan,
+  }).eq('id', userId);
+
+  // 3. Create seller profile row
+  if (isSeller) {
+    const category = document.getElementById('signupCategory').value.trim();
+    await sb.from('seller_profiles').insert({ id: userId, bio: '', category });
+  }
+
+  setLoading('signupBtn', false);
+
+  // 4. Show verify screen
+  document.getElementById('signupForm').classList.remove('active');
+  document.getElementById('verifyEmailDisplay').textContent = email;
+  document.getElementById('verifyState').classList.add('show');
+}
+
+// ── FORGOT PASSWORD ───────────────────────────────────
+async function showForgot(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { showAlert('Enter your email above first, then click Forgot Password.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email);
+  if (error) { showAlert(error.message); return; }
+  showAlert('✅ Password reset link sent to ' + email, 'success');
+}
+
+// ── AUTO REDIRECT IF ALREADY LOGGED IN ────────────────
+async function checkSession() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data: profile } = await sb.from('profiles').select('is_seller').eq('id', session.user.id).single();
+  window.location.href = profile?.is_seller ? 'hustl-dashboard.html' : 'studentmarket-sa.html';
+}
+
+checkSession();
+</script>
+</body>
+</html>

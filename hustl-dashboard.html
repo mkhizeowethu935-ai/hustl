@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hustl — Seller Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1c1c28;
+  --surface3: #232333;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #c8f54a;
+  --accent-dim: rgba(200,245,74,0.12);
+  --accent2: #7b5ea7;
+  --text: #f0f0f0;
+  --muted: #777;
+  --muted2: #555;
+  --gold: #f4c542;
+  --green: #4ade80;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --sidebar-w: 240px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  display:flex;
+  overflow-x:hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);
+  min-height:100vh;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  top:0;left:0;
+  z-index:50;
+  transition:transform .3s ease;
+}
+.sidebar-logo{
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.logo-text{
+  font-family:'Syne',sans-serif;
+  font-size:1.6rem;
+  font-weight:800;
+  color:var(--accent);
+  letter-spacing:-1px;
+}
+.logo-text span{color:var(--text);}
+.logo-sub{font-size:.7rem;color:var(--muted);margin-top:2px;letter-spacing:.5px;}
+
+.seller-card{
+  margin:16px 12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.seller-avatar{
+  width:38px;height:38px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent2),#4a3580);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;
+  font-size:.9rem;font-weight:800;color:white;
+  flex-shrink:0;
+}
+.seller-info-name{
+  font-family:'Syne',sans-serif;
+  font-size:.88rem;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seller-info-plan{
+  font-size:.68rem;color:var(--accent);
+  font-weight:600;letter-spacing:.3px;
+}
+.plan-badge{
+  margin-left:auto;
+  background:var(--accent-dim);
+  border:1px solid rgba(200,245,74,0.25);
+  color:var(--accent);
+  font-size:.6rem;font-weight:800;
+  font-family:'Syne',sans-serif;
+  padding:3px 7px;border-radius:5px;
+  letter-spacing:.5px;flex-shrink:0;
+}
+
+nav.sidebar-nav{
+  flex:1;
+  padding:8px 12px;
+  display:flex;flex-direction:column;gap:2px;
+  overflow-y:auto;
+}
+.nav-section-label{
+  font-size:.65rem;color:var(--muted2);
+  text-transform:uppercase;letter-spacing:1px;
+  font-weight:600;padding:12px 10px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:9px;
+  color:var(--muted);font-size:.875rem;font-weight:500;
+  cursor:pointer;transition:all .18s;
+  border:1px solid transparent;
+  text-decoration:none;
+  position:relative;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{
+  background:var(--accent-dim);
+  border-color:rgba(200,245,74,0.2);
+  color:var(--accent);font-weight:600;
+}
+.nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{
+  margin-left:auto;
+  background:var(--red);
+  color:white;font-size:.6rem;font-weight:800;
+  padding:2px 6px;border-radius:100px;
+  font-family:'Syne',sans-serif;
+}
+
+.sidebar-bottom{
+  padding:16px 12px;
+  border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:8px;
+}
+.upgrade-card{
+  background:linear-gradient(135deg,rgba(200,245,74,0.08),rgba(123,94,167,0.08));
+  border:1px solid rgba(200,245,74,0.2);
+  border-radius:10px;padding:14px;
+}
+.upgrade-card h4{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;margin-bottom:4px;}
+.upgrade-card p{font-size:.72rem;color:var(--muted);line-height:1.4;margin-bottom:10px;}
+.upgrade-btn{
+  width:100%;background:var(--accent);color:#0a0a0f;
+  border:none;border-radius:7px;padding:8px;
+  font-family:'Syne',sans-serif;font-size:.75rem;font-weight:800;
+  cursor:pointer;transition:opacity .2s;
+}
+.upgrade-btn:hover{opacity:.88;}
+
+/* ── MAIN ── */
+.main{
+  margin-left:var(--sidebar-w);
+  flex:1;
+  display:flex;flex-direction:column;
+  min-height:100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(10,10,15,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+}
+.topbar-left h1{
+  font-family:'Syne',sans-serif;
+  font-size:1.2rem;font-weight:800;
+}
+.topbar-left p{font-size:.78rem;color:var(--muted);margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.topbar-btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 16px;border-radius:8px;
+  font-family:'DM Sans',sans-serif;
+  font-size:.82rem;font-weight:500;
+  cursor:pointer;transition:all .2s;
+}
+.topbar-btn:hover{border-color:var(--border2);}
+.topbar-btn.primary{
+  background:var(--accent);color:#0a0a0f;
+  border-color:var(--accent);font-weight:700;
+}
+.topbar-btn.primary:hover{opacity:.88;}
+.notif-btn{
+  position:relative;
+  background:var(--surface2);border:1px solid var(--border);
+  width:38px;height:38px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1rem;transition:border-color .2s;
+}
+.notif-btn:hover{border-color:var(--border2);}
+.notif-dot{
+  position:absolute;top:7px;right:7px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);border:1.5px solid var(--bg);
+}
+
+/* ── PAGE CONTENT ── */
+.page{display:none;padding:32px;}
+.page.active{display:block;}
+
+/* ── STATS ROW ── */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-bottom:28px;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;padding:20px 22px;
+  transition:border-color .2s,transform .2s;
+  cursor:default;
+}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.stat-card.accent{
+  background:linear-gradient(135deg,rgba(200,245,74,0.08),rgba(200,245,74,0.03));
+  border-color:rgba(200,245,74,0.2);
+}
+.stat-label{
+  font-size:.72rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.8px;
+  font-weight:600;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+.stat-value{
+  font-family:'Syne',sans-serif;
+  font-size:1.9rem;font-weight:800;
+  line-height:1;margin-bottom:6px;
+}
+.stat-card.accent .stat-value{color:var(--accent);}
+.stat-change{
+  font-size:.75rem;
+  display:flex;align-items:center;gap:4px;
+}
+.stat-change.up{color:var(--green);}
+.stat-change.down{color:var(--red);}
+.stat-change.neutral{color:var(--muted);}
+
+/* ── SECTION HEADER ── */
+.section-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px;flex-wrap:wrap;gap:12px;
+}
+.section-header h2{
+  font-family:'Syne',sans-serif;
+  font-size:1.05rem;font-weight:700;
+}
+.section-header p{font-size:.8rem;color:var(--muted);margin-top:2px;}
+
+/* ── TABLES ── */
+.table-wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  margin-bottom:28px;
+}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{
+  padding:13px 18px;
+  text-align:left;
+  font-size:.7rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.8px;
+  font-weight:600;
+  background:var(--surface2);
+}
+td{
+  padding:14px 18px;
+  font-size:.855rem;
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* ── STATUS PILLS ── */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:100px;
+  font-size:.72rem;font-weight:600;
+  font-family:'Syne',sans-serif;letter-spacing:.3px;
+}
+.pill.active{background:rgba(74,222,128,0.12);color:var(--green);border:1px solid rgba(74,222,128,0.25);}
+.pill.pending{background:rgba(244,197,66,0.12);color:var(--gold);border:1px solid rgba(244,197,66,0.25);}
+.pill.featured{background:rgba(244,197,66,0.15);color:var(--gold);border:1px solid rgba(244,197,66,0.3);}
+.pill.completed{background:rgba(96,165,250,0.12);color:var(--blue);border:1px solid rgba(96,165,250,0.25);}
+.pill.cancelled{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+.pill.paused{background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--border);}
+.pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+
+/* ── ACTION BTNS ── */
+.action-btn{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:5px 12px;border-radius:6px;
+  font-size:.75rem;font-weight:500;
+  cursor:pointer;transition:all .18s;
+  font-family:'DM Sans',sans-serif;
+}
+.action-btn:hover{border-color:var(--border2);color:var(--text);}
+.action-btn.danger:hover{border-color:rgba(248,113,113,0.4);color:var(--red);}
+.action-btn.success{
+  background:rgba(200,245,74,0.1);
+  border-color:rgba(200,245,74,0.25);
+  color:var(--accent);
+}
+
+/* ── CHARTS ── */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:28px;}
+.chart-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;padding:22px;
+}
+.chart-card h3{
+  font-family:'Syne',sans-serif;
+  font-size:.92rem;font-weight:700;margin-bottom:4px;
+}
+.chart-card p{font-size:.75rem;color:var(--muted);margin-bottom:20px;}
+
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.bar{
+  width:100%;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,var(--accent),rgba(200,245,74,0.4));
+  transition:opacity .2s;min-height:4px;
+  position:relative;cursor:pointer;
+}
+.bar:hover{opacity:.8;}
+.bar-tooltip{
+  position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--surface3);border:1px solid var(--border2);
+  color:var(--text);font-size:.7rem;font-weight:600;
+  padding:4px 8px;border-radius:5px;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .15s;
+}
+.bar:hover .bar-tooltip{opacity:1;}
+.bar-label{font-size:.65rem;color:var(--muted);text-align:center;}
+
+/* Donut */
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;}
+.donut{position:relative;width:120px;height:120px;}
+.donut svg{transform:rotate(-90deg);}
+.donut-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.donut-pct{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent);}
+.donut-sub{font-size:.65rem;color:var(--muted);}
+.donut-legend{display:flex;flex-direction:column;gap:8px;width:100%;}
+.legend-item{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;}
+.legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+.legend-label{color:var(--muted);display:flex;align-items:center;gap:6px;}
+.legend-val{font-weight:600;font-family:'Syne',sans-serif;}
+
+/* ── LISTINGS PAGE ── */
+.listings-toolbar{
+  display:flex;gap:10px;align-items:center;
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.search-input{
+  flex:1;min-width:200px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;color:var(--text);
+  padding:10px 16px;
+  font-family:'DM Sans',sans-serif;font-size:.875rem;
+  transition:border-color .2s;
+}
+.search-input:focus{outline:none;border-color:rgba(200,245,74,0.35);}
+.filter-select{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;color:var(--text);
+  padding:10px 14px;
+  font-family:'DM Sans',sans-serif;font-size:.875rem;
+  cursor:pointer;appearance:none;
+}
+
+/* ── LISTING CARD GRID ── */
+.listing-cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:16px;
+}
+.listing-mgr-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  transition:border-color .2s,transform .2s;
+}
+.listing-mgr-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.listing-mgr-card.featured-card{border-color:rgba(244,197,66,0.3);}
+.card-emoji-header{
+  height:100px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;
+  background:var(--surface2);
+  position:relative;
+}
+.card-featured-ribbon{
+  position:absolute;top:8px;right:8px;
+  background:var(--gold);color:#0a0a0f;
+  font-size:.62rem;font-weight:800;
+  font-family:'Syne',sans-serif;
+  padding:3px 8px;border-radius:5px;
+}
+.card-body-mgr{padding:16px;}
+.card-body-mgr h3{
+  font-family:'Syne',sans-serif;
+  font-size:.92rem;font-weight:700;margin-bottom:4px;
+}
+.card-meta{font-size:.75rem;color:var(--muted);margin-bottom:10px;}
+.card-stats-row{
+  display:flex;gap:12px;
+  padding:10px 0;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  margin-bottom:12px;
+}
+.card-stat{text-align:center;flex:1;}
+.card-stat-val{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;}
+.card-stat-label{font-size:.65rem;color:var(--muted);}
+.card-actions{display:flex;gap:8px;}
+.card-actions .action-btn{flex:1;text-align:center;}
+
+/* ── MESSAGES ── */
+.messages-layout{
+  display:grid;grid-template-columns:280px 1fr;
+  gap:0;height:calc(100vh - 128px);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.convo-list{
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.convo-search{padding:14px;}
+.convo-search input{
+  width:100%;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text);padding:9px 13px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;
+}
+.convo-search input:focus{outline:none;border-color:rgba(200,245,74,0.3);}
+.convo-items{flex:1;overflow-y:auto;}
+.convo-item{
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.convo-item:hover{background:var(--surface2);}
+.convo-item.active{background:var(--accent-dim);}
+.convo-avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:.8rem;font-weight:800;color:white;
+}
+.convo-name{font-size:.85rem;font-weight:600;margin-bottom:3px;}
+.convo-preview{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.convo-time{font-size:.68rem;color:var(--muted2);margin-left:auto;flex-shrink:0;}
+.convo-unread{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--accent);color:#0a0a0f;
+  font-size:.6rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  margin-left:auto;flex-shrink:0;
+  font-family:'Syne',sans-serif;
+}
+
+.chat-panel{display:flex;flex-direction:column;}
+.chat-header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface2);
+}
+.chat-header-name{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;}
+.chat-header-listing{font-size:.75rem;color:var(--muted);}
+.chat-messages{
+  flex:1;overflow-y:auto;
+  padding:20px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.msg-row{display:flex;gap:10px;align-items:flex-end;}
+.msg-row.mine{flex-direction:row-reverse;}
+.msg-bubble{
+  max-width:65%;padding:11px 15px;
+  border-radius:14px;font-size:.855rem;line-height:1.5;
+}
+.msg-row.theirs .msg-bubble{
+  background:var(--surface2);border:1px solid var(--border);
+  border-bottom-left-radius:4px;
+}
+.msg-row.mine .msg-bubble{
+  background:var(--accent);color:#0a0a0f;font-weight:500;
+  border-bottom-right-radius:4px;
+}
+.msg-time{font-size:.65rem;color:var(--muted);flex-shrink:0;margin-bottom:4px;}
+.chat-input-area{
+  padding:16px 20px;
+  border-top:1px solid var(--border);
+  display:flex;gap:10px;
+}
+.chat-input-area input{
+  flex:1;background:var(--surface2);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text);padding:11px 16px;
+  font-family:'DM Sans',sans-serif;font-size:.875rem;
+  transition:border-color .2s;
+}
+.chat-input-area input:focus{outline:none;border-color:rgba(200,245,74,0.35);}
+.send-btn{
+  background:var(--accent);color:#0a0a0f;
+  border:none;border-radius:10px;
+  width:42px;cursor:pointer;font-size:1rem;
+  transition:opacity .2s;display:flex;align-items:center;justify-content:center;
+}
+.send-btn:hover{opacity:.85;}
+
+/* ── EARNINGS ── */
+.earnings-header-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  margin-bottom:28px;
+}
+.earn-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:22px;
+}
+.earn-card.hustl-cut{
+  background:linear-gradient(135deg,rgba(123,94,167,0.1),rgba(123,94,167,0.05));
+  border-color:rgba(123,94,167,0.25);
+}
+.earn-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:10px;}
+.earn-value{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:4px;}
+.earn-card.hustl-cut .earn-value{color:var(--accent2);}
+.earn-note{font-size:.75rem;color:var(--muted);}
+
+/* ── SETTINGS ── */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.settings-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:24px;
+}
+.settings-card h3{
+  font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;
+  margin-bottom:18px;padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.form-row{margin-bottom:14px;}
+.form-row label{
+  display:block;font-size:.72rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:7px;
+}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text);padding:10px 14px;
+  font-family:'DM Sans',sans-serif;font-size:.875rem;
+  transition:border-color .2s;appearance:none;
+}
+.form-row input:focus,.form-row select:focus{outline:none;border-color:rgba(200,245,74,0.35);}
+.save-btn{
+  background:var(--accent);color:#0a0a0f;
+  border:none;border-radius:8px;padding:10px 22px;
+  font-family:'Syne',sans-serif;font-size:.82rem;font-weight:800;
+  cursor:pointer;transition:opacity .2s;margin-top:4px;
+}
+.save-btn:hover{opacity:.88;}
+
+/* ── ADD LISTING MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;width:100%;max-width:560px;
+  max-height:90vh;overflow-y:auto;padding:32px;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.modal-header h2{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;}
+.modal-close{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted);width:34px;height:34px;border-radius:7px;
+  cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:color .2s;
+}
+.modal-close:hover{color:var(--text);}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.full{grid-column:span 2;}
+.modal-submit{
+  width:100%;background:var(--accent);color:#0a0a0f;
+  border:none;border-radius:10px;padding:14px;
+  font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;
+  cursor:pointer;margin-top:20px;transition:opacity .2s;
+}
+.modal-submit:hover{opacity:.88;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;right:28px;
+  background:var(--surface);border:1px solid rgba(200,245,74,0.3);
+  border-radius:11px;padding:13px 18px;
+  font-size:.855rem;z-index:500;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  transform:translateY(60px);opacity:0;
+  transition:all .3s ease;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  text-align:center;padding:60px 20px;
+  color:var(--muted);
+}
+.empty-state .empty-icon{font-size:2.5rem;margin-bottom:12px;}
+.empty-state p{font-size:.88rem;line-height:1.6;}
+
+/* ── MOBILE ── */
+.mobile-toggle{
+  display:none;
+  position:fixed;bottom:20px;right:20px;z-index:60;
+  background:var(--accent);color:#0a0a0f;
+  width:48px;height:48px;border-radius:50%;border:none;
+  font-size:1.2rem;cursor:pointer;
+  box-shadow:0 4px 20px rgba(200,245,74,0.3);
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .mobile-toggle{display:flex;align-items:center;justify-content:center;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .charts-row{grid-template-columns:1fr;}
+  .messages-layout{grid-template-columns:1fr;height:auto;}
+  .convo-list{height:300px;}
+  .settings-grid{grid-template-columns:1fr;}
+  .earnings-header-cards{grid-template-columns:1fr;}
+  .form-grid-2{grid-template-columns:1fr;}
+  .full{grid-column:span 1;}
+  .page{padding:20px;}
+  .topbar{padding:0 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Hustl<span>.</span></div>
+    <div class="logo-sub">SELLER DASHBOARD</div>
+  </div>
+
+  <div class="seller-card">
+    <div class="seller-avatar">TN</div>
+    <div style="overflow:hidden;">
+      <div class="seller-info-name">Thandi Nkosi</div>
+      <div class="seller-info-plan">📍 Wits University</div>
+    </div>
+    <div class="plan-badge">FREE</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" onclick="showPage('overview',this)">
+      <span class="nav-icon">📊</span> Overview
+    </a>
+    <a class="nav-item" onclick="showPage('listings',this)">
+      <span class="nav-icon">🛍️</span> My Listings
+    </a>
+    <a class="nav-item" onclick="showPage('orders',this)">
+      <span class="nav-icon">📦</span> Orders
+      <span class="nav-badge">3</span>
+    </a>
+
+    <div class="nav-section-label">Communication</div>
+    <a class="nav-item" onclick="showPage('messages',this)">
+      <span class="nav-icon">💬</span> Messages
+      <span class="nav-badge">5</span>
+    </a>
+
+    <div class="nav-section-label">Finance</div>
+    <a class="nav-item" onclick="showPage('earnings',this)">
+      <span class="nav-icon">💰</span> Earnings
+    </a>
+
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" onclick="showPage('settings',this)">
+      <span class="nav-icon">⚙️</span> Settings
+    </a>
+    <a class="nav-item" href="studentmarket-sa.html">
+      <span class="nav-icon">🏪</span> View Marketplace
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="upgrade-card">
+      <h4>Go Pro 🚀</h4>
+      <p>Unlimited listings, 3% commission, verified badge & priority search.</p>
+      <button class="upgrade-btn" onclick="showToast('🔒 Redirecting to PayFast for Pro subscription...')">Upgrade — R79/mo</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MOBILE TOGGLE -->
+<button class="mobile-toggle" id="mobileToggle" onclick="toggleSidebar()">☰</button>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="topbar-title">Overview</h1>
+      <p id="topbar-sub">Monday, 11 May 2026</p>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="showToast('🔔 3 new orders, 5 unread messages')">
+        🔔<div class="notif-dot"></div>
+      </div>
+      <button class="topbar-btn" onclick="showPage('listings',document.querySelector(\`.nav-item:nth-child(3)\`))">My Listings</button>
+      <button class="topbar-btn primary" onclick="openAddListing()">+ Add Listing</button>
+    </div>
+  </div>
+
+  <!-- ── OVERVIEW PAGE ── -->
+  <div class="page active" id="page-overview">
+
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <div class="stat-label">💰 Total Earnings</div>
+        <div class="stat-value">R4,320</div>
+        <div class="stat-change up">↑ 18% this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📦 Orders</div>
+        <div class="stat-value">47</div>
+        <div class="stat-change up">↑ 6 new this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🛍️ Active Listings</div>
+        <div class="stat-value">3 <span style="font-size:1rem;color:var(--muted)">/ 3</span></div>
+        <div class="stat-change neutral">Free plan limit reached</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">⭐ Rating</div>
+        <div class="stat-value">4.9</div>
+        <div class="stat-change up">from 47 reviews</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Earnings this year</h3>
+        <p>Monthly revenue after Hustl's 5% commission</p>
+        <div class="bar-chart" id="earningsChart"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;" id="barLabels"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Revenue split</h3>
+        <p>Your earnings vs Hustl commission</p>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--surface2)" stroke-width="14"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--accent)" stroke-width="14"
+                stroke-dasharray="289 0" stroke-dashoffset="0" opacity=".95"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--accent2)" stroke-width="14"
+                stroke-dasharray="15 274" stroke-dashoffset="-289"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-pct">95%</div>
+              <div class="donut-sub">yours</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <div class="legend-label"><div class="legend-dot" style="background:var(--accent)"></div>Your payout</div>
+              <div class="legend-val" style="color:var(--accent)">R4,320</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-label"><div class="legend-dot" style="background:var(--accent2)"></div>Hustl fee (5%)</div>
+              <div class="legend-val" style="color:var(--accent2)">R228</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-label"><div class="legend-dot" style="background:var(--surface3)"></div>Total transacted</div>
+              <div class="legend-val">R4,548</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="section-header">
+      <div><h2>Recent Orders</h2><p>Your last 5 transactions</p></div>
+      <button class="action-btn" onclick="showPage('orders',null)">View all →</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Customer</th><th>Listing</th><th>Amount</th>
+          <th>Hustl Fee</th><th>Your Cut</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Lebo M.</strong></td>
+            <td>Wig Installation</td>
+            <td>R350</td>
+            <td style="color:var(--accent2)">R17.50</td>
+            <td style="color:var(--green)"><strong>R332.50</strong></td>
+            <td><span class="pill completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td><strong>Kagiso D.</strong></td>
+            <td>Wig Installation</td>
+            <td>R350</td>
+            <td style="color:var(--accent2)">R17.50</td>
+            <td style="color:var(--green)"><strong>R332.50</strong></td>
+            <td><span class="pill pending">Pending</span></td>
+          </tr>
+          <tr>
+            <td><strong>Nandi Z.</strong></td>
+            <td>Braiding — Box</td>
+            <td>R280</td>
+            <td style="color:var(--accent2)">R14.00</td>
+            <td style="color:var(--green)"><strong>R266.00</strong></td>
+            <td><span class="pill active">In Progress</span></td>
+          </tr>
+          <tr>
+            <td><strong>Thabo K.</strong></td>
+            <td>Wig Installation</td>
+            <td>R350</td>
+            <td style="color:var(--accent2)">R17.50</td>
+            <td style="color:var(--green)"><strong>R332.50</strong></td>
+            <td><span class="pill completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td><strong>Ayanda M.</strong></td>
+            <td>Braiding — Knotless</td>
+            <td>R450</td>
+            <td style="color:var(--accent2)">R22.50</td>
+            <td style="color:var(--green)"><strong>R427.50</strong></td>
+            <td><span class="pill completed">Completed</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── LISTINGS PAGE ── -->
+  <div class="page" id="page-listings">
+    <div class="listings-toolbar">
+      <input type="text" class="search-input" placeholder="Search your listings..."/>
+      <select class="filter-select">
+        <option>All Categories</option>
+        <option>Beauty</option><option>Food</option>
+        <option>Tutoring</option><option>Tech</option>
+        <option>Fashion</option><option>Creative</option>
+      </select>
+      <select class="filter-select">
+        <option>All Status</option>
+        <option>Active</option><option>Paused</option>
+      </select>
+      <button class="topbar-btn primary" onclick="openAddListing()">+ Add Listing</button>
+    </div>
+
+    <div style="background:rgba(244,197,66,0.08);border:1px solid rgba(244,197,66,0.25);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:.82rem;color:var(--gold);">
+      ⚠️ You're on the Free plan — <strong>3 of 3 listing slots used.</strong> <span style="cursor:pointer;text-decoration:underline" onclick="showToast('Upgrading to Pro unlocks unlimited listings!')">Upgrade to Pro →</span>
+    </div>
+
+    <div class="listing-cards">
+      <div class="listing-mgr-card featured-card">
+        <div class="card-emoji-header">💆🏾‍♀️
+          <div class="card-featured-ribbon">⭐ FEATURED</div>
+        </div>
+        <div class="card-body-mgr">
+          <h3>Wig Installation & Styling</h3>
+          <div class="card-meta">💅 Beauty · R350 · <span class="pill active" style="font-size:.65rem;padding:2px 8px">Active</span></div>
+          <div class="card-stats-row">
+            <div class="card-stat"><div class="card-stat-val">312</div><div class="card-stat-label">Views</div></div>
+            <div class="card-stat"><div class="card-stat-val">34</div><div class="card-stat-label">Orders</div></div>
+            <div class="card-stat"><div class="card-stat-val">4.9⭐</div><div class="card-stat-label">Rating</div></div>
+          </div>
+          <div class="card-actions">
+            <button class="action-btn" onclick="showToast('✏️ Opening listing editor...')">Edit</button>
+            <button class="action-btn" onclick="showToast('⏸️ Listing paused')">Pause</button>
+            <button class="action-btn success" onclick="showToast('⭐ Already featured for 4 more days!')">Boost</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-mgr-card">
+        <div class="card-emoji-header">🧵</div>
+        <div class="card-body-mgr">
+          <h3>Box Braids — Full Head</h3>
+          <div class="card-meta">💅 Beauty · R280 · <span class="pill active" style="font-size:.65rem;padding:2px 8px">Active</span></div>
+          <div class="card-stats-row">
+            <div class="card-stat"><div class="card-stat-val">187</div><div class="card-stat-label">Views</div></div>
+            <div class="card-stat"><div class="card-stat-val">9</div><div class="card-stat-label">Orders</div></div>
+            <div class="card-stat"><div class="card-stat-val">5.0⭐</div><div class="card-stat-label">Rating</div></div>
+          </div>
+          <div class="card-actions">
+            <button class="action-btn" onclick="showToast('✏️ Opening listing editor...')">Edit</button>
+            <button class="action-btn" onclick="showToast('⏸️ Listing paused')">Pause</button>
+            <button class="action-btn" onclick="showToast('⭐ Boost this listing for R49 for 7 days?')">Boost R49</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listing-mgr-card">
+        <div class="card-emoji-header">💇🏾‍♀️</div>
+        <div class="card-body-mgr">
+          <h3>Knotless Braids</h3>
+          <div class="card-meta">💅 Beauty · R450 · <span class="pill paused" style="font-size:.65rem;padding:2px 8px">Paused</span></div>
+          <div class="card-stats-row">
+            <div class="card-stat"><div class="card-stat-val">94</div><div class="card-stat-label">Views</div></div>
+            <div class="card-stat"><div class="card-stat-val">4</div><div class="card-stat-label">Orders</div></div>
+            <div class="card-stat"><div class="card-stat-val">4.8⭐</div><div class="card-stat-label">Rating</div></div>
+          </div>
+          <div class="card-actions">
+            <button class="action-btn" onclick="showToast('✏️ Opening listing editor...')">Edit</button>
+            <button class="action-btn success" onclick="showToast('✅ Listing is now active!')">Activate</button>
+            <button class="action-btn danger" onclick="showToast('🗑️ Are you sure? This cannot be undone.')">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ORDERS PAGE ── -->
+  <div class="page" id="page-orders">
+    <div class="section-header">
+      <div><h2>All Orders</h2><p>Manage your incoming and completed orders</p></div>
+      <select class="filter-select">
+        <option>All Status</option>
+        <option>Pending</option><option>In Progress</option>
+        <option>Completed</option><option>Cancelled</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Order ID</th><th>Customer</th><th>Listing</th>
+          <th>Date</th><th>Amount</th><th>Your Cut</th><th>Status</th><th>Action</th>
+        </tr></thead>
+        <tbody id="ordersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── MESSAGES PAGE ── -->
+  <div class="page" id="page-messages">
+    <div class="messages-layout">
+      <div class="convo-list">
+        <div class="convo-search">
+          <input type="text" placeholder="Search conversations..."/>
+        </div>
+        <div class="convo-items" id="convoItems"></div>
+      </div>
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div class="convo-avatar" id="active-chat-avatar" style="background:#7b5ea7;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Syne,sans-serif;font-size:.8rem;font-weight:800;color:white;">LM</div>
+          <div>
+            <div class="chat-header-name" id="active-chat-name">Lebo Mokoena</div>
+            <div class="chat-header-listing" id="active-chat-listing">Re: Wig Installation & Styling</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendDashMsg()"/>
+          <button class="send-btn" onclick="sendDashMsg()">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EARNINGS PAGE ── -->
+  <div class="page" id="page-earnings">
+    <div class="earnings-header-cards">
+      <div class="earn-card">
+        <div class="earn-label">💰 Total Earned (All Time)</div>
+        <div class="earn-value" style="color:var(--accent)">R4,320.00</div>
+        <div class="earn-note">After 5% Hustl commission · 47 orders</div>
+      </div>
+      <div class="earn-card">
+        <div class="earn-label">📅 This Month</div>
+        <div class="earn-value">R1,140.00</div>
+        <div class="earn-note">↑ 18% vs last month (R966)</div>
+      </div>
+      <div class="earn-card hustl-cut">
+        <div class="earn-label">🏦 Hustl's Commission (All Time)</div>
+        <div class="earn-value">R228.00</div>
+        <div class="earn-note">5% per transaction · Upgrade to Pro for 3%</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div><h2>Transaction History</h2><p>Every completed sale with full breakdown</p></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Customer</th><th>Listing</th>
+          <th>Gross</th><th>Commission (5%)</th><th>Net Payout</th><th>Method</th>
+        </tr></thead>
+        <tbody id="earningsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS PAGE ── -->
+  <div class="page" id="page-settings">
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3>👤 Personal Info</h3>
+        <div class="form-row"><label>Full Name</label><input value="Thandi Nkosi"/></div>
+        <div class="form-row"><label>Email</label><input value="t.nkosi@student.wits.ac.za"/></div>
+        <div class="form-row"><label>Phone (WhatsApp)</label><input value="+27 72 111 2233"/></div>
+        <div class="form-row"><label>University</label>
+          <select>
+            <option selected>Wits University</option>
+            <option>University of Johannesburg (UJ)</option>
+            <option>University of Pretoria (UP)</option>
+          </select>
+        </div>
+        <button class="save-btn" onclick="showToast('✅ Profile saved successfully!')">Save Changes</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>💳 Payment Settings</h3>
+        <div class="form-row"><label>PayFast Merchant ID</label><input placeholder="e.g. 10012345"/></div>
+        <div class="form-row"><label>PayFast Merchant Key</label><input placeholder="Your merchant key"/></div>
+        <div class="form-row"><label>EFT Bank Name</label><input placeholder="e.g. FNB, Capitec, Absa"/></div>
+        <div class="form-row"><label>Account Number</label><input placeholder="Your account number"/></div>
+        <div class="form-row"><label>SnapScan ID</label><input placeholder="@yoursnapid"/></div>
+        <button class="save-btn" onclick="showToast('✅ Payment details saved!')">Save Payment Info</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>🚀 Subscription Plan</h3>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+          <div style="font-family:Syne,sans-serif;font-weight:700;margin-bottom:4px;">Current: Free Starter</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">3 listings max · 5% commission · No priority search</div>
+          <div style="font-size:.78rem;color:var(--red);">⚠️ All 3 listing slots used</div>
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(200,245,74,0.06),rgba(200,245,74,0.02));border:1px solid rgba(200,245,74,0.2);border-radius:10px;padding:16px;">
+          <div style="font-family:Syne,sans-serif;font-weight:700;color:var(--accent);margin-bottom:4px;">Pro Seller — R79/month</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:12px;">Unlimited listings · 3% commission · Verified badge · Priority search</div>
+          <button class="save-btn" style="width:100%;text-align:center;" onclick="showToast('🔒 Redirecting to PayFast checkout...')">Upgrade Now — R79/mo</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>🔔 Notifications</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:.88rem;font-weight:500;">New orders</div>
+              <div style="font-size:.75rem;color:var(--muted);">Get notified when someone buys</div>
+            </div>
+            <div onclick="this.classList.toggle('on');showToast(this.classList.contains('on')?'🔔 Order notifications on':'🔕 Order notifications off')" style="width:44px;height:24px;background:var(--accent);border-radius:100px;cursor:pointer;position:relative;transition:background .2s;" class="toggle on">
+              <div style="position:absolute;top:3px;right:3px;width:18px;height:18px;background:white;border-radius:50%;transition:right .2s;"></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:.88rem;font-weight:500;">New messages</div>
+              <div style="font-size:.75rem;color:var(--muted);">Get notified on buyer enquiries</div>
+            </div>
+            <div onclick="this.classList.toggle('on');showToast(this.classList.contains('on')?'🔔 Message notifications on':'🔕 Message notifications off')" style="width:44px;height:24px;background:var(--accent);border-radius:100px;cursor:pointer;position:relative;transition:background .2s;" class="toggle on">
+              <div style="position:absolute;top:3px;right:3px;width:18px;height:18px;background:white;border-radius:50%;transition:right .2s;"></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:.88rem;font-weight:500;">Weekly earnings report</div>
+              <div style="font-size:.75rem;color:var(--muted);">Summary email every Monday</div>
+            </div>
+            <div onclick="this.classList.toggle('on');showToast(this.classList.contains('on')?'📧 Weekly reports on':'📧 Weekly reports off')" style="width:44px;height:24px;background:var(--surface3);border-radius:100px;cursor:pointer;position:relative;transition:background .2s;" class="toggle">
+              <div style="position:absolute;top:3px;left:3px;width:18px;height:18px;background:white;border-radius:50%;transition:left .2s;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD LISTING MODAL -->
+<div class="modal-overlay" id="addListingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add New Listing</h2>
+      <button class="modal-close" onclick="closeAddListing()">✕</button>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row full"><label>Listing Title</label>
+        <input placeholder="e.g. Wig Installation & Styling"/></div>
+      <div class="form-row"><label>Category</label>
+        <select>
+          <option>Beauty</option><option>Food</option>
+          <option>Tutoring</option><option>Tech</option>
+          <option>Fashion</option><option>Creative</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Price</label>
+        <input placeholder="e.g. R350 or R120/hr"/></div>
+      <div class="form-row"><label>Emoji / Icon</label>
+        <input placeholder="e.g. 💆🏾‍♀️"/></div>
+      <div class="form-row"><label>University</label>
+        <select>
+          <option>Wits University</option>
+          <option>University of Johannesburg (UJ)</option>
+          <option>Nelson Mandela University (NMU)</option>
+          <option>UCT</option><option>UKZN Durban</option>
+        </select>
+      </div>
+      <div class="form-row full"><label>Description</label>
+        <textarea placeholder="Describe your product or service clearly. Include what's included, turnaround time, availability, etc." style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 14px;width:100%;font-family:DM Sans,sans-serif;font-size:.875rem;resize:vertical;min-height:90px;"></textarea>
+      </div>
+      <div class="form-row full"><label>Payment Method</label>
+        <select>
+          <option>PayFast (Recommended)</option>
+          <option>EFT / Bank Transfer</option>
+          <option>SnapScan</option>
+          <option>Cash on Delivery</option>
+        </select>
+      </div>
+      <div class="form-row full" style="background:rgba(200,245,74,0.05);border:1px solid rgba(200,245,74,0.15);border-radius:8px;padding:12px;">
+        <div style="font-size:.78rem;color:var(--muted);">💡 Want this listing to appear at the top of search results? Add a <strong style="color:var(--accent)">Featured Boost for R49</strong> (7 days).</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+          <input type="checkbox" id="boostCheck" style="width:auto;accent-color:var(--accent)"/>
+          <label for="boostCheck" style="font-size:.82rem;font-weight:600;color:var(--accent);text-transform:none;letter-spacing:0;">Yes, boost this listing (+R49)</label>
+        </div>
+      </div>
+    </div>
+    <button class="modal-submit" onclick="submitListing()">🚀 Publish Listing</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const EARNINGS_DATA = [280,420,190,680,910,760,1100,980,1240,1420,1600,1140];
+const MAX_EARN = Math.max(...EARNINGS_DATA);
+
+const ORDERS = [
+  {id:'HST-0047',customer:'Lebo Mokoena',listing:'Wig Installation',date:'10 May 2026',amount:350,status:'completed'},
+  {id:'HST-0046',customer:'Kagiso Dube',listing:'Wig Installation',date:'09 May 2026',amount:350,status:'pending'},
+  {id:'HST-0045',customer:'Nandi Zulu',listing:'Box Braids',date:'08 May 2026',amount:280,status:'in_progress'},
+  {id:'HST-0044',customer:'Thabo Khumalo',listing:'Wig Installation',date:'05 May 2026',amount:350,status:'completed'},
+  {id:'HST-0043',customer:'Ayanda Mthembu',listing:'Knotless Braids',date:'03 May 2026',amount:450,status:'completed'},
+  {id:'HST-0042',customer:'Siphiwe Ndlovu',listing:'Box Braids',date:'01 May 2026',amount:280,status:'completed'},
+  {id:'HST-0041',customer:'Zanele Moyo',listing:'Wig Installation',date:'28 Apr 2026',amount:350,status:'cancelled'},
+];
+
+const CONVOS = [
+  {id:1,name:'Lebo Mokoena',initials:'LM',color:'#7b5ea7',listing:'Wig Installation',time:'2m ago',unread:2,
+    messages:[
+      {from:'them',text:"Hi! I saw your wig installation listing. Do you work on synthetic wigs too?",time:'14:32'},
+      {from:'me',text:"Yes I do! Synthetic and human hair. What style are you going for?",time:'14:35'},
+      {from:'them',text:"I was thinking a straight bob, maybe 12 inches. How much would that be?",time:'14:36'},
+    ]},
+  {id:2,name:'Kagiso Dube',initials:'KD',color:'#3b82f6',listing:'Wig Installation',time:'1hr ago',unread:3,
+    messages:[
+      {from:'them',text:"When are you available this weekend?",time:'13:10'},
+      {from:'me',text:"I'm free Saturday from 10am. Does that work?",time:'13:45'},
+      {from:'them',text:"Perfect! Can you also do colour?",time:'13:47'},
+      {from:'them',text:"I want to add some highlights",time:'13:47'},
+    ]},
+  {id:3,name:'Nandi Zulu',initials:'NZ',color:'#f59e0b',listing:'Box Braids',time:'3hrs ago',unread:0,
+    messages:[
+      {from:'them',text:"My box braids are done and they look AMAZING 🤩",time:'10:20'},
+      {from:'me',text:"Yay!! So happy you love them 💚 please leave a review!",time:'10:25'},
+    ]},
+  {id:4,name:'Ayanda Mthembu',initials:'AM',color:'#10b981',listing:'Knotless Braids',time:'Yesterday',unread:0,
+    messages:[
+      {from:'them',text:"Confirmed for Thursday at 2pm 👍",time:'Yesterday'},
+    ]},
+];
+
+let activeConvo = CONVOS[0];
+
+// ── INIT ──────────────────────────────────────────────
+function init() {
+  buildEarningsChart();
+  buildOrdersTable();
+  buildEarningsTable();
+  buildConvos();
+  loadConvo(CONVOS[0]);
+}
+
+// ── EARNINGS CHART ────────────────────────────────────
+function buildEarningsChart() {
+  const chart = document.getElementById('earningsChart');
+  const labels = document.getElementById('barLabels');
+  chart.innerHTML = '';
+  labels.innerHTML = '';
+  EARNINGS_DATA.forEach((v, i) => {
+    const pct = (v / MAX_EARN) * 100;
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+    group.innerHTML = `<div class="bar" style="height:${pct}%"><div class="bar-tooltip">R${v}</div></div>`;
+    chart.appendChild(group);
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'flex:1;text-align:center;font-size:.62rem;color:var(--muted)';
+    lbl.textContent = MONTHS[i];
+    labels.appendChild(lbl);
+  });
+}
+
+// ── ORDERS TABLE ─────────────────────────────────────
+function buildOrdersTable() {
+  const tbody = document.getElementById('ordersTableBody');
+  tbody.innerHTML = ORDERS.map(o => {
+    const commission = (o.amount * 0.05).toFixed(2);
+    const payout = (o.amount * 0.95).toFixed(2);
+    const statusMap = {completed:'completed',pending:'pending',in_progress:'active',cancelled:'cancelled'};
+    const labelMap = {completed:'Completed',pending:'Pending',in_progress:'In Progress',cancelled:'Cancelled'};
+    const actionMap = {
+      pending:`<button class="action-btn success" onclick="showToast('✅ Order confirmed!')">Confirm</button>`,
+      in_progress:`<button class="action-btn success" onclick="showToast('✅ Order marked complete!')">Complete</button>`,
+      completed:`<button class="action-btn" onclick="showToast('📄 Opening order receipt...')">Receipt</button>`,
+      cancelled:`<span style="color:var(--muted);font-size:.78rem">—</span>`,
+    };
+    return `<tr>
+      <td style="font-family:Syne,sans-serif;font-size:.78rem;color:var(--muted)">${o.id}</td>
+      <td><strong>${o.customer}</strong></td>
+      <td>${o.listing}</td>
+      <td style="font-size:.78rem;color:var(--muted)">${o.date}</td>
+      <td>R${o.amount}</td>
+      <td style="color:var(--green)"><strong>R${payout}</strong></td>
+      <td><span class="pill ${statusMap[o.status]}">${labelMap[o.status]}</span></td>
+      <td>${actionMap[o.status]}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── EARNINGS TABLE ────────────────────────────────────
+function buildEarningsTable() {
+  const tbody = document.getElementById('earningsTableBody');
+  const rows = [
+    {date:'10 May 2026',customer:'Lebo M.',listing:'Wig Installation',gross:350,method:'PayFast'},
+    {date:'09 May 2026',customer:'Kagiso D.',listing:'Wig Installation',gross:350,method:'EFT'},
+    {date:'08 May 2026',customer:'Nandi Z.',listing:'Box Braids',gross:280,method:'PayFast'},
+    {date:'05 May 2026',customer:'Thabo K.',listing:'Wig Installation',gross:350,method:'SnapScan'},
+    {date:'03 May 2026',customer:'Ayanda M.',listing:'Knotless Braids',gross:450,method:'PayFast'},
+    {date:'01 May 2026',customer:'Siphiwe N.',listing:'Box Braids',gross:280,method:'PayFast'},
+  ];
+  tbody.innerHTML = rows.map(r => {
+    const comm = (r.gross * 0.05).toFixed(2);
+    const net = (r.gross * 0.95).toFixed(2);
+    return `<tr>
+      <td style="font-size:.78rem;color:var(--muted)">${r.date}</td>
+      <td><strong>${r.customer}</strong></td>
+      <td>${r.listing}</td>
+      <td>R${r.gross}</td>
+      <td style="color:var(--accent2)">−R${comm}</td>
+      <td style="color:var(--green)"><strong>R${net}</strong></td>
+      <td><span style="font-size:.75rem;color:var(--muted)">${r.method}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── CONVOS ────────────────────────────────────────────
+function buildConvos() {
+  const container = document.getElementById('convoItems');
+  container.innerHTML = CONVOS.map(c => `
+    <div class="convo-item ${c.id===activeConvo.id?'active':''}" onclick="loadConvo(CONVOS[${c.id-1}],this)">
+      <div class="convo-avatar" style="background:${c.color}">${c.initials}</div>
+      <div style="flex:1;overflow:hidden;">
+        <div class="convo-name">${c.name}</div>
+        <div class="convo-preview">${c.messages[c.messages.length-1].text}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+        <div class="convo-time">${c.time}</div>
+        ${c.unread ? `<div class="convo-unread">${c.unread}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadConvo(convo, el) {
+  activeConvo = convo;
+  document.getElementById('active-chat-name').textContent = convo.name;
+  document.getElementById('active-chat-listing').textContent = 'Re: ' + convo.listing;
+  document.getElementById('active-chat-avatar').textContent = convo.initials;
+  document.getElementById('active-chat-avatar').style.background = convo.color;
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = convo.messages.map(m => `
+    <div class="msg-row ${m.from==='me'?'mine':'theirs'}">
+      <div class="msg-bubble">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+  document.querySelectorAll('.convo-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function sendDashMsg() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const box = document.getElementById('chatMessages');
+  const now = new Date();
+  const time = now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  box.innerHTML += `<div class="msg-row mine"><div class="msg-bubble">${text}</div><div class="msg-time">${time}</div></div>`;
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+  activeConvo.messages.push({from:'me',text,time});
+  setTimeout(() => {
+    const replies = ["Got it, I'll confirm shortly!","Thanks for reaching out 😊","On it — will get back to you asap.","Noted! Let me check my schedule."];
+    const reply = replies[Math.floor(Math.random()*replies.length)];
+    box.innerHTML += `<div class="msg-row theirs"><div class="msg-bubble">${reply}</div><div class="msg-time">${time}</div></div>`;
+    box.scrollTop = box.scrollHeight;
+  }, 1000);
+}
+
+// ── NAVIGATION ────────────────────────────────────────
+const PAGE_TITLES = {
+  overview:'Overview', listings:'My Listings', orders:'Orders',
+  messages:'Messages', earnings:'Earnings', settings:'Settings'
+};
+function showPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[name] || name;
+  if (window.innerWidth < 900) document.getElementById('sidebar').classList.remove('open');
+}
+
+// ── MODAL ─────────────────────────────────────────────
+function openAddListing() { document.getElementById('addListingModal').classList.add('open'); }
+function closeAddListing() { document.getElementById('addListingModal').classList.remove('open'); }
+function submitListing() {
+  const boost = document.getElementById('boostCheck').checked;
+  showToast(boost ? '🚀 Listing published + boost activated! Redirecting to PayFast for R49...' : '✅ Listing published successfully!');
+  closeAddListing();
+}
+document.getElementById('addListingModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeAddListing();
+});
+
+// ── SIDEBAR TOGGLE ────────────────────────────────────
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// ── TOAST ─────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+init();
+</script>
+</body>
+</html>
